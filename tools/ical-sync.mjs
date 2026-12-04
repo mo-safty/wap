@@ -75,6 +75,7 @@ async function main() {
   if (!same || !prev.ts || Date.now() - prev.ts > 3600e3) {
     await J('/rest/v1/app_kv?on_conflict=k', { method: 'POST', headers: { ...H, prefer: 'resolution=merge-duplicates,return=minimal' }, body: JSON.stringify([{ k: 'ical', v: out, updated_at: new Date().toISOString(), updated_by: ses.user.id }]) });
   }
+  { const all = Object.values(out.units).flat(); const c = (n) => all.filter((b) => b.out === addDays(today, n)).length; console.log('checkouts · today: ' + c(0) + ' · tomorrow: ' + c(1) + ' · next 14 days: ' + all.filter((b) => b.out >= today && b.out <= addDays(today, 13)).length); }
   console.log('units with link: ' + (ok + bad) + ' · read ok: ' + ok + ' · failed: ' + bad + ' · without link: ' + none + ' · bookings: ' + total + (same ? ' · no change' : ' · updated'));
   if (ok === 0 && bad > 0) process.exitCode = 1;
 }
