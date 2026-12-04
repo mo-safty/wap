@@ -1,0 +1,24 @@
+name: iCal sync
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  workflow_dispatch:
+concurrency:
+  group: ical-sync
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Read iCal feeds
+        env:
+          WAP_USER: ${{ secrets.WAP_USER }}
+          WAP_PASS: ${{ secrets.WAP_PASS }}
+        run: node tools/ical-sync.mjs
